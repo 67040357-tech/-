@@ -1,0 +1,1995 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Speed Quiz — เกมทายคำศัพท์ภาษาอังกฤษจับเวลา</title>
+    <meta
+      name="description"
+      content="เกมตอบคำถามทายคำศัพท์ภาษาอังกฤษแบบจับเวลาสำหรับนักเรียนมัธยมศึกษา พร้อมระบบ Combo, High Score และเสียงสังเคราะห์"
+    />
+    <meta property="og:title" content="Speed Quiz — เกมทายคำศัพท์ภาษาอังกฤษจับเวลา" />
+    <meta
+      property="og:description"
+      content="ฝึกทบทวนคำศัพท์ภาษาอังกฤษแบบจับเวลา เลือกระดับความยาก สะสม Combo และทำลายสถิติ High Score ของตัวเอง"
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #f3f6fb;
+        --bg-accent: #e6eefb;
+        --surface: #ffffff;
+        --surface-muted: #f8fafc;
+        --border: #dfe6ef;
+        --border-strong: #c6d2e1;
+        --ink: #132238;
+        --ink-muted: #52647b;
+        --primary: #2563eb;
+        --primary-hover: #1d4ed8;
+        --primary-soft: #eff6ff;
+        --success: #059669;
+        --success-bg: #ecfdf5;
+        --success-border: #6ee7b7;
+        --danger: #dc2626;
+        --danger-bg: #fef2f2;
+        --danger-border: #fca5a5;
+        --warning: #d97706;
+        --warning-bg: #fffbeb;
+        --warning-border: #fcd34d;
+        --shadow-card: 0 12px 32px -12px rgba(19, 34, 56, 0.12), 0 2px 6px rgba(19, 34, 56, 0.04);
+        --radius-lg: 20px;
+        --radius-md: 14px;
+        --radius-sm: 10px;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      html,
+      body {
+        min-height: 100%;
+        font-family: 'Prompt', system-ui, -apple-system, sans-serif;
+        color: var(--ink);
+        background:
+          radial-gradient(circle at 12% 8%, rgba(37, 99, 235, 0.09), transparent 42%),
+          radial-gradient(circle at 88% 92%, rgba(5, 150, 105, 0.08), transparent 42%),
+          var(--bg);
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      body {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        min-height: 100dvh;
+      }
+
+      button {
+        font-family: inherit;
+        cursor: pointer;
+        border: none;
+        background: none;
+        color: inherit;
+      }
+
+      button:focus-visible {
+        outline: 3px solid rgba(37, 99, 235, 0.45);
+        outline-offset: 2px;
+      }
+
+      .tabular {
+        font-variant-numeric: tabular-nums;
+      }
+
+      .app-shell {
+        width: 100%;
+        max-width: 540px;
+      }
+
+      /* Top utility strip */
+      .top-utility {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 14px;
+        padding: 0 4px;
+      }
+
+      .brand-mark {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 700;
+        font-size: 1rem;
+        color: var(--ink);
+        letter-spacing: -0.01em;
+      }
+
+      .brand-icon {
+        width: 30px;
+        height: 30px;
+        border-radius: 9px;
+        background: var(--primary);
+        color: #ffffff;
+        display: grid;
+        place-items: center;
+      }
+
+      .icon-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 38px;
+        padding: 0 12px;
+        border-radius: 999px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        color: var(--ink-muted);
+        font-size: 0.8125rem;
+        font-weight: 500;
+        transition: border-color 160ms ease, color 160ms ease, transform 120ms ease;
+      }
+
+      .icon-btn:hover {
+        border-color: var(--border-strong);
+        color: var(--ink);
+      }
+
+      .icon-btn:active {
+        transform: scale(0.97);
+      }
+
+      /* Main Card */
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-card);
+        padding: 24px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      @media (min-width: 480px) {
+        .card {
+          padding: 32px;
+        }
+      }
+
+      .screen {
+        display: none;
+        animation: fadeIn 220ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .screen.active {
+        display: block;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes shake {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        20% {
+          transform: translateX(-8px);
+        }
+        40% {
+          transform: translateX(8px);
+        }
+        60% {
+          transform: translateX(-5px);
+        }
+        80% {
+          transform: translateX(5px);
+        }
+      }
+
+      @keyframes popSuccess {
+        0% {
+          transform: scale(1);
+        }
+        40% {
+          transform: scale(1.02);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+
+      @keyframes floatUp {
+        0% {
+          opacity: 0;
+          transform: translate(-50%, 6px);
+        }
+        25% {
+          opacity: 1;
+          transform: translate(-50%, -8px);
+        }
+        80% {
+          opacity: 1;
+          transform: translate(-50%, -22px);
+        }
+        100% {
+          opacity: 0;
+          transform: translate(-50%, -32px);
+        }
+      }
+
+      @keyframes heartBreak {
+        0% {
+          transform: scale(1);
+        }
+        35% {
+          transform: scale(1.3);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+
+      .card.shake {
+        animation: shake 320ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
+        border-color: var(--danger-border);
+      }
+
+      .card.flash-correct {
+        animation: popSuccess 260ms ease;
+        border-color: var(--success-border);
+      }
+
+      /* Start Screen */
+      .hero-title {
+        font-size: clamp(1.65rem, 5vw, 2.05rem);
+        font-weight: 700;
+        line-height: 1.25;
+        letter-spacing: -0.02em;
+        text-wrap: balance;
+        text-align: center;
+      }
+
+      .hero-subtitle {
+        margin-top: 8px;
+        text-align: center;
+        color: var(--ink-muted);
+        font-size: 0.95rem;
+      }
+
+      .highscore-panel {
+        margin-top: 22px;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        padding: 14px;
+        border-radius: var(--radius-md);
+        background: var(--surface-muted);
+        border: 1px solid var(--border);
+      }
+
+      .hs-cell {
+        text-align: center;
+        padding: 4px;
+      }
+
+      .hs-label {
+        font-size: 0.75rem;
+        color: var(--ink-muted);
+        font-weight: 500;
+      }
+
+      .hs-value {
+        margin-top: 2px;
+        font-size: 1.35rem;
+        font-weight: 700;
+        color: var(--ink);
+      }
+
+      .hs-value.is-best {
+        color: var(--primary);
+      }
+
+      .section-label {
+        margin-top: 24px;
+        margin-bottom: 10px;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--ink);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .section-label span {
+        font-size: 0.75rem;
+        font-weight: 400;
+        color: var(--ink-muted);
+      }
+
+      .difficulty-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+      }
+
+      .diff-btn {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        min-height: 76px;
+        padding: 12px 8px;
+        border-radius: var(--radius-md);
+        border: 2px solid var(--border);
+        background: var(--surface);
+        transition: border-color 150ms ease, background-color 150ms ease, transform 120ms ease;
+      }
+
+      .diff-btn:hover {
+        border-color: var(--border-strong);
+      }
+
+      .diff-btn:active {
+        transform: scale(0.98);
+      }
+
+      .diff-btn.selected {
+        border-color: var(--primary);
+        background: var(--primary-soft);
+      }
+
+      .diff-name {
+        font-size: 0.975rem;
+        font-weight: 700;
+        color: var(--ink);
+      }
+
+      .diff-btn.selected .diff-name {
+        color: var(--primary);
+      }
+
+      .diff-meta {
+        font-size: 0.72rem;
+        color: var(--ink-muted);
+      }
+
+      .btn-primary {
+        margin-top: 24px;
+        width: 100%;
+        min-height: 54px;
+        border-radius: var(--radius-md);
+        background: var(--primary);
+        color: #ffffff;
+        font-size: 1.05rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        box-shadow: 0 6px 16px -6px rgba(37, 99, 235, 0.55);
+        transition: background-color 150ms ease, transform 120ms ease;
+      }
+
+      .btn-primary:hover {
+        background: var(--primary-hover);
+      }
+
+      .btn-primary:active {
+        transform: scale(0.985);
+      }
+
+      .btn-secondary {
+        width: 100%;
+        min-height: 48px;
+        border-radius: var(--radius-md);
+        background: var(--surface);
+        border: 1.5px solid var(--border-strong);
+        color: var(--ink);
+        font-size: 0.95rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: background-color 150ms ease, border-color 150ms ease;
+      }
+
+      .btn-secondary:hover {
+        background: var(--surface-muted);
+        border-color: var(--ink-muted);
+      }
+
+      .rules-note {
+        margin-top: 16px;
+        font-size: 0.78rem;
+        color: var(--ink-muted);
+        text-align: center;
+        line-height: 1.55;
+      }
+
+      /* Game HUD */
+      .hud-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+
+      .hud-group {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .hud-item {
+        font-size: 0.85rem;
+        color: var(--ink-muted);
+        font-weight: 500;
+        white-space: nowrap;
+      }
+
+      .hud-item strong {
+        color: var(--ink);
+        font-size: 1rem;
+        font-weight: 700;
+      }
+
+      .score-wrap {
+        position: relative;
+        display: inline-flex;
+        align-items: baseline;
+        gap: 4px;
+      }
+
+      .floating-delta {
+        position: absolute;
+        left: 50%;
+        top: -18px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        white-space: nowrap;
+        pointer-events: none;
+        animation: floatUp 750ms ease forwards;
+      }
+
+      .floating-delta.pos {
+        color: var(--success);
+      }
+
+      .floating-delta.neg {
+        color: var(--danger);
+      }
+
+      .hearts {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .heart-svg {
+        width: 22px;
+        height: 22px;
+        transition: transform 180ms ease, opacity 180ms ease;
+      }
+
+      .heart-svg.full {
+        color: var(--danger);
+      }
+
+      .heart-svg.empty {
+        color: #d6dde6;
+      }
+
+      .heart-svg.lost-anim {
+        animation: heartBreak 320ms ease;
+      }
+
+      /* Timer Bar */
+      .timer-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 20px;
+      }
+
+      .timer-track {
+        flex: 1;
+        height: 10px;
+        border-radius: 999px;
+        background: #e9eff6;
+        overflow: hidden;
+      }
+
+      .timer-fill {
+        height: 100%;
+        width: 100%;
+        border-radius: 999px;
+        background: var(--success);
+        transform-origin: left center;
+        transition: background-color 200ms ease;
+      }
+
+      .timer-fill.warn {
+        background: var(--warning);
+      }
+
+      .timer-fill.danger {
+        background: var(--danger);
+      }
+
+      .timer-text {
+        min-width: 44px;
+        text-align: right;
+        font-size: 0.875rem;
+        font-weight: 700;
+        color: var(--ink);
+      }
+
+      .timer-text.danger {
+        color: var(--danger);
+      }
+
+      /* Question Area */
+      .question-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 24px;
+        margin-bottom: 10px;
+        font-size: 0.8rem;
+        color: var(--ink-muted);
+        font-weight: 500;
+      }
+
+      .combo-callout {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-weight: 700;
+        font-size: 0.82rem;
+        color: var(--warning);
+        opacity: 0;
+        transform: scale(0.92);
+        transition: opacity 160ms ease, transform 160ms ease;
+      }
+
+      .combo-callout.show {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      .question-box {
+        padding: 20px 16px;
+        border-radius: var(--radius-md);
+        background: var(--surface-muted);
+        border: 1px solid var(--border);
+        text-align: center;
+        margin-bottom: 18px;
+      }
+
+      .question-prompt {
+        font-size: 0.85rem;
+        color: var(--ink-muted);
+        margin-bottom: 6px;
+      }
+
+      .question-main {
+        font-size: clamp(1.35rem, 5vw, 1.8rem);
+        font-weight: 700;
+        color: var(--ink);
+        line-height: 1.3;
+        word-break: break-word;
+      }
+
+      .question-sub {
+        margin-top: 4px;
+        font-size: 0.82rem;
+        color: var(--ink-muted);
+      }
+
+      /* Options */
+      .options-list {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 11px;
+      }
+
+      @media (min-width: 500px) {
+        .options-list {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+
+      .option-btn {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 58px;
+        padding: 12px 14px;
+        border-radius: var(--radius-md);
+        border: 2px solid var(--border);
+        background: var(--surface);
+        text-align: left;
+        font-size: 0.96rem;
+        font-weight: 600;
+        color: var(--ink);
+        line-height: 1.35;
+        transition: border-color 140ms ease, background-color 140ms ease, transform 100ms ease, opacity 160ms ease;
+      }
+
+      .option-btn:hover:not(:disabled) {
+        border-color: var(--primary);
+        background: var(--primary-soft);
+      }
+
+      .option-btn:active:not(:disabled) {
+        transform: scale(0.985);
+      }
+
+      .option-key {
+        width: 28px;
+        height: 28px;
+        flex-shrink: 0;
+        border-radius: 8px;
+        background: var(--surface-muted);
+        border: 1px solid var(--border);
+        display: grid;
+        place-items: center;
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: var(--ink-muted);
+      }
+
+      .option-label {
+        flex: 1;
+      }
+
+      .option-status {
+        flex-shrink: 0;
+        width: 20px;
+        height: 20px;
+        display: none;
+      }
+
+      .option-btn.correct {
+        border-color: var(--success);
+        background: var(--success-bg);
+        color: #065f46;
+      }
+
+      .option-btn.correct .option-key {
+        background: var(--success);
+        border-color: var(--success);
+        color: #ffffff;
+      }
+
+      .option-btn.correct .option-status {
+        display: inline-flex;
+        color: var(--success);
+      }
+
+      .option-btn.wrong {
+        border-color: var(--danger);
+        background: var(--danger-bg);
+        color: #991b1b;
+      }
+
+      .option-btn.wrong .option-key {
+        background: var(--danger);
+        border-color: var(--danger);
+        color: #ffffff;
+      }
+
+      .option-btn.wrong .option-status {
+        display: inline-flex;
+        color: var(--danger);
+      }
+
+      .option-btn.dimmed {
+        opacity: 0.52;
+      }
+
+      .option-btn:disabled {
+        cursor: default;
+      }
+
+      /* Feedback Banner */
+      .feedback-box {
+        margin-top: 16px;
+        padding: 12px 14px;
+        border-radius: var(--radius-sm);
+        font-size: 0.875rem;
+        line-height: 1.5;
+        display: none;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .feedback-box.show {
+        display: flex;
+        animation: fadeIn 180ms ease;
+      }
+
+      .feedback-box.ok {
+        background: var(--success-bg);
+        border: 1px solid var(--success-border);
+        color: #065f46;
+      }
+
+      .feedback-box.bad {
+        background: var(--danger-bg);
+        border: 1px solid var(--danger-border);
+        color: #991b1b;
+      }
+
+      .feedback-title {
+        font-weight: 700;
+        display: block;
+      }
+
+      .feedback-desc {
+        font-size: 0.82rem;
+        margin-top: 2px;
+        opacity: 0.92;
+      }
+
+      .next-btn {
+        flex-shrink: 0;
+        padding: 8px 14px;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.85);
+        border: 1px solid currentColor;
+        font-size: 0.8rem;
+        font-weight: 600;
+        white-space: nowrap;
+        align-self: center;
+      }
+
+      .next-btn:hover {
+        background: #ffffff;
+      }
+
+      /* Result Screen */
+      .result-header {
+        text-align: center;
+        margin-bottom: 20px;
+      }
+
+      .result-emoji {
+        font-size: 2.75rem;
+        line-height: 1.1;
+        margin-bottom: 8px;
+      }
+
+      .result-title {
+        font-size: 1.55rem;
+        font-weight: 700;
+        color: var(--ink);
+      }
+
+      .result-sub {
+        margin-top: 4px;
+        font-size: 0.9rem;
+        color: var(--ink-muted);
+      }
+
+      .record-note {
+        margin-top: 10px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: var(--warning);
+        display: none;
+      }
+
+      .record-note.show {
+        display: block;
+      }
+
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+        margin-bottom: 20px;
+      }
+
+      .stat-cell {
+        padding: 14px;
+        border-radius: var(--radius-md);
+        background: var(--surface-muted);
+        border: 1px solid var(--border);
+        text-align: center;
+      }
+
+      .stat-label {
+        font-size: 0.78rem;
+        color: var(--ink-muted);
+      }
+
+      .stat-val {
+        margin-top: 2px;
+        font-size: 1.45rem;
+        font-weight: 700;
+        color: var(--ink);
+      }
+
+      .stat-val.accent {
+        color: var(--primary);
+      }
+
+      .review-wrap {
+        margin-bottom: 20px;
+      }
+
+      .review-title {
+        font-size: 0.875rem;
+        font-weight: 700;
+        color: var(--ink);
+        margin-bottom: 8px;
+      }
+
+      .review-list {
+        max-height: 200px;
+        overflow-y: auto;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+      }
+
+      .review-item {
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--border);
+        font-size: 0.82rem;
+      }
+
+      .review-item:last-child {
+        border-bottom: none;
+      }
+
+      .review-q {
+        font-weight: 600;
+        color: var(--ink);
+      }
+
+      .review-a {
+        color: var(--success);
+        font-weight: 600;
+        margin-top: 2px;
+      }
+
+      .result-actions {
+        display: grid;
+        gap: 10px;
+      }
+
+      .result-actions .btn-primary {
+        margin-top: 0;
+      }
+
+      .footer-note {
+        margin-top: 14px;
+        text-align: center;
+        font-size: 0.76rem;
+        color: var(--ink-muted);
+      }
+
+      .keyboard-hint {
+        margin-top: 14px;
+        text-align: center;
+        font-size: 0.74rem;
+        color: var(--ink-muted);
+        display: none;
+      }
+
+      @media (min-width: 640px) {
+        .keyboard-hint {
+          display: block;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="top-utility">
+        <div class="brand-mark">
+          <span class="brand-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+            </svg>
+          </span>
+          <span>Speed Quiz</span>
+        </div>
+
+        <button id="soundToggleBtn" type="button" class="icon-btn" aria-label="สลับเสียงเอฟเฟกต์">
+          <span id="soundIcon" aria-hidden="true"></span>
+          <span id="soundLabel">เปิดเสียง</span>
+        </button>
+      </header>
+
+      <main id="mainCard" class="card">
+        <!-- Start Screen -->
+        <section id="startScreen" class="screen active" aria-labelledby="startTitle">
+          <h1 id="startTitle" class="hero-title">ทายคำศัพท์ทันใจ ⚡</h1>
+          <p class="hero-subtitle">ฝึกคำศัพท์อังกฤษ-ไทยแบบจับเวลา สะสม Combo และทำลายสถิติเดิมของตัวเอง</p>
+
+          <div class="highscore-panel" aria-label="สถิติคะแนนสูงสุด">
+            <div class="hs-cell">
+              <div class="hs-label">ง่าย</div>
+              <div id="hsEasy" class="hs-value tabular">0</div>
+            </div>
+            <div class="hs-cell">
+              <div class="hs-label">ปานกลาง</div>
+              <div id="hsMedium" class="hs-value tabular">0</div>
+            </div>
+            <div class="hs-cell">
+              <div class="hs-label">ยาก</div>
+              <div id="hsHard" class="hs-value tabular">0</div>
+            </div>
+          </div>
+
+          <div class="section-label">
+            เลือกระดับความยาก
+            <span>สถิติบันทึกอัตโนมัติ</span>
+          </div>
+
+          <div class="difficulty-grid" role="radiogroup" aria-label="เลือกระดับความยาก">
+            <button type="button" class="diff-btn" data-diff="easy" role="radio" aria-checked="false">
+              <span class="diff-name">ง่าย</span>
+              <span class="diff-meta tabular">12 วิ · 12 ข้อ</span>
+            </button>
+            <button type="button" class="diff-btn selected" data-diff="medium" role="radio" aria-checked="true">
+              <span class="diff-name">ปานกลาง</span>
+              <span class="diff-meta tabular">9 วิ · 15 ข้อ</span>
+            </button>
+            <button type="button" class="diff-btn" data-diff="hard" role="radio" aria-checked="false">
+              <span class="diff-name">ยาก</span>
+              <span class="diff-meta tabular">6 วิ · 18 ข้อ</span>
+            </button>
+          </div>
+
+          <button id="startBtn" type="button" class="btn-primary">
+            <span>เริ่มเกม</span>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </button>
+
+          <p class="rules-note">
+            มีหัวใจ 3 ดวง · ตอบถูกต่อเนื่องได้โบนัส Combo เพิ่ม · หมดเวลาถือว่าตอบผิดและหักหัวใจ 1 ดวง
+          </p>
+        </section>
+
+        <!-- Playing Screen -->
+        <section id="playScreen" class="screen" aria-live="polite">
+          <div class="hud-top">
+            <div class="hud-group">
+              <div class="hud-item">ข้อ <strong id="qProgress" class="tabular">1/15</strong></div>
+              <div class="hud-item score-wrap">
+                คะแนน <strong id="scoreText" class="tabular">0</strong>
+                <span id="scoreDeltaAnchor"></span>
+              </div>
+            </div>
+
+            <div id="heartsWrap" class="hearts" aria-label="จำนวนหัวใจคงเหลือ"></div>
+          </div>
+
+          <div class="timer-row">
+            <div class="timer-track" aria-hidden="true">
+              <div id="timerFill" class="timer-fill"></div>
+            </div>
+            <div id="timerText" class="timer-text tabular">9.0s</div>
+          </div>
+
+          <div class="question-meta">
+            <span id="categoryText">คำศัพท์พื้นฐาน</span>
+            <span id="comboCallout" class="combo-callout">🔥 Combo x2</span>
+          </div>
+
+          <div class="question-box">
+            <div id="questionPrompt" class="question-prompt">คำนี้แปลว่าอะไร?</div>
+            <div id="questionMain" class="question-main">Answer</div>
+            <div id="questionSub" class="question-sub">Noun / Verb</div>
+          </div>
+
+          <div id="optionsList" class="options-list" role="group" aria-label="ตัวเลือกคำตอบ 4 ข้อ"></div>
+
+          <div id="feedbackBox" class="feedback-box" role="status">
+            <div>
+              <span id="feedbackTitle" class="feedback-title"></span>
+              <span id="feedbackDesc" class="feedback-desc"></span>
+            </div>
+            <button id="nextBtn" type="button" class="next-btn">ถัดไป</button>
+          </div>
+
+          <p class="keyboard-hint">บนคอมพิวเตอร์สามารถกดปุ่มเลข 1–4 เพื่อตอบได้ทันที</p>
+        </section>
+
+        <!-- Result Screen -->
+        <section id="resultScreen" class="screen" aria-labelledby="resultTitle">
+          <div class="result-header">
+            <div id="resultEmoji" class="result-emoji" aria-hidden="true">🎉</div>
+            <h2 id="resultTitle" class="result-title">เก่งมาก! จบรอบแล้ว</h2>
+            <p id="resultSub" class="result-sub">ระดับปานกลาง · เล่นได้ 15 ข้อ</p>
+            <p id="recordNote" class="record-note">🏆 สถิติคะแนนสูงสุดใหม่!</p>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-cell">
+              <div class="stat-label">คะแนนรวม</div>
+              <div id="finalScore" class="stat-val accent tabular">0</div>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-label">High Score</div>
+              <div id="finalHighScore" class="stat-val tabular">0</div>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-label">ตอบถูก</div>
+              <div id="finalAccuracy" class="stat-val tabular">0/0</div>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-label">Combo สูงสุด</div>
+              <div id="finalMaxCombo" class="stat-val tabular">x0</div>
+            </div>
+          </div>
+
+          <div id="reviewWrap" class="review-wrap">
+            <div class="review-title">ทบทวนข้อที่ตอบผิดหรือหมดเวลา</div>
+            <div id="reviewList" class="review-list"></div>
+          </div>
+
+          <div class="result-actions">
+            <button id="playAgainBtn" type="button" class="btn-primary">เล่นอีกครั้ง</button>
+            <button id="homeBtn" type="button" class="btn-secondary">เปลี่ยนระดับความยาก</button>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer-note">
+        คลังคำศัพท์ทบทวน 30 ข้อ · ทำงานออฟไลน์ในเบราว์เซอร์ได้ทันที
+      </footer>
+    </div>
+
+    <script>
+      (() => {
+        'use strict';
+
+        // ------------------------------------------------------------------
+        // คลังคำศัพท์ 30 ข้อ (แบ่งระดับง่าย / ปานกลาง / ยาก สำหรับนักเรียนมัธยม)
+        // ------------------------------------------------------------------
+        const QUESTION_BANK = [
+          // Easy (10)
+          {
+            level: 'easy',
+            category: 'คำศัพท์ชีวิตประจำวัน',
+            prompt: 'คำนี้แปลว่าอะไร?',
+            question: 'Answer',
+            sub: 'Verb / Noun',
+            correct: 'ตอบ, คำตอบ',
+            options: ['ตอบ, คำตอบ', 'ถาม, ขอร้อง', 'ลืม, หลงลืม', 'เริ่ม, เริ่มต้น'],
+            note: 'เช่น Answer the question = ตอบคำถาม',
+          },
+          {
+            level: 'easy',
+            category: 'คำศัพท์ชีวิตประจำวัน',
+            prompt: 'คำนี้แปลว่าอะไร?',
+            question: 'Borrow',
+            sub: 'Verb',
+            correct: 'ขอยืม',
+            options: ['ขอยืม', 'ให้ยืม', 'ซื้อของ', 'คืนเงิน'],
+            note: 'Borrow = ขอยืม (ตรงข้ามกับ Lend = ให้ยืม)',
+          },
+          {
+            level: 'easy',
+            category: 'คำศัพท์ชีวิตประจำวัน',
+            prompt: 'คำนี้แปลว่าอะไร?',
+            question: 'Choose',
+            sub: 'Verb',
+            correct: 'เลือก',
+            options: ['เลือก', 'ปิด', 'เปลี่ยน', 'ตรวจสอบ'],
+            note: 'เช่น Choose the best answer = เลือกคำตอบที่ดีที่สุด',
+          },
+          {
+            level: 'easy',
+            category: 'คำศัพท์ชีวิตประจำวัน',
+            prompt: 'คำนี้แปลว่าอะไร?',
+            question: 'Early',
+            sub: 'Adjective / Adverb',
+            correct: 'แต่เช้า, ก่อนเวลา',
+            options: ['แต่เช้า, ก่อนเวลา', 'สาย, ล่าช้า', 'บ่อยครั้ง', 'อย่างรวดเร็ว'],
+            note: 'ตรงข้ามกับ Late ที่แปลว่า สาย/ช้า',
+          },
+          {
+            level: 'easy',
+            category: 'คำศัพท์ชีวิตประจำวัน',
+            prompt: 'คำนี้แปลว่าอะไร?',
+            question: 'Hungry',
+            sub: 'Adjective',
+            correct: 'หิว',
+            options: ['หิว', 'โกรธ', 'เหนื่อย', 'ง่วง'],
+            note: 'เช่น I am hungry = ฉันหิวข้าว',
+          },
+          {
+            level: 'easy',
+            category: 'คำศัพท์ชีวิตประจำวัน',
+            prompt: 'คำนี้แปลว่าอะไร?',
+            question: 'Lend',
+            sub: 'Verb',
+            correct: 'ให้ยืม',
+            options: ['ให้ยืม', 'ขอยืม', 'ส่งคืน', 'เก็บไว้'],
+            note: 'จำง่าย: Lend (ให้) · Borrow (ขอ)',
+          },
+          {
+            level: 'easy',
+            category: 'คำศัพท์ชีวิตประจำวัน',
+            prompt: 'คำนี้แปลว่าอะไร?',
+            question: 'Quiet',
+            sub: 'Adjective',
+            correct: 'เงียบ',
+            options: ['เงียบ', 'เร็ว', 'เสียงดัง', 'ฉับไว'],
+            note: 'อย่าสับสนกับ Quite (ค่อนข้าง) และ Quit (เลิก)',
+          },
+          {
+            level: 'easy',
+            category: 'คำศัพท์ชีวิตประจำวัน',
+            prompt: 'คำนี้แปลว่าอะไร?',
+            question: 'Ticket',
+            sub: 'Noun',
+            correct: 'ตั๋ว',
+            options: ['ตั๋ว', 'ราคา', 'กระเป๋า', 'ทางเข้า'],
+            note: 'เช่น Train ticket = ตั๋วรถไฟ',
+          },
+          {
+            level: 'easy',
+            category: 'ทายคำศัพท์จากความหมาย',
+            prompt: 'คำภาษาอังกฤษใดตรงกับความหมายนี้?',
+            question: 'มาถึง',
+            sub: 'Verb',
+            correct: 'Arrive',
+            options: ['Arrive', 'Leave', 'Invite', 'Follow'],
+            note: 'Arrive = มาถึง (ตรงข้ามกับ Leave = ออกจาก)',
+          },
+          {
+            level: 'easy',
+            category: 'ทายคำศัพท์จากความหมาย',
+            prompt: 'คำภาษาอังกฤษใดตรงกับความหมายนี้?',
+            question: 'ความจริง',
+            sub: 'Noun',
+            correct: 'Truth',
+            options: ['Truth', 'Doubt', 'Habit', 'Issue'],
+            note: 'เช่น Tell the truth = พูดความจริง',
+          },
+
+          // Medium (10)
+          {
+            level: 'medium',
+            category: 'คำศัพท์ระดับมัธยม',
+            prompt: 'คำนี้แปลว่าอะไร?',
+            question: 'Appetite',
+            sub: 'Noun',
+            correct: 'ความอยากอาหาร',
+            options: ['ความอยากอาหาร', 'อาหารเช้า', 'ความสนใจ', 'สุขภาพ'],
+            note: 'เช่น Good appetite = เจริญอาหาร',
+          },
+          {
+            level: 'medium',
+            category: 'คำศัพท์ระดับมัธยม',
+            prompt: 'คำนี้แปลว่าอะไร?',
+            question: 'Available',
+            sub: 'Adjective',
+            correct: 'ว่าง, มีอยู่',
+            options: ['ว่าง, มีอยู่', 'จำเป็น', 'เป็นไปได้', 'ธรรมดา'],
+            note: 'ใช้ถามเวลาว่างหรือสินค้าว่ามีพร้อมหรือไม่',
+          },
+          {
+            level: 'medium',
+            category: 'คำศัพท์ระดับมัธยม',
+            prompt: 'คำนี้แปลว่าอะไร?',
+            question: 'Comfortable',
+            sub: 'Adjective',
+            correct: 'สบาย, สะดวกสบาย',
+            options: ['สบาย, สะดวกสบาย', 'ราคาแพง', 'แตกต่างกัน', 'ตื่นเต้น'],
+            note: 'ออกเสียงว่า /ˈkʌmf.tə.bəl/',
+          },
+          {
+            level: 'medium',
+            category: 'คำศัพท์ระดับมัธยม',
+            prompt: 'คำนี้แปลว่าอะไร?',
+            question: 'Discount',
+            sub: 'Noun',
+            correct: 'ส่วนลด',
+            options: ['ส่วนลด', 'ยอดรวม', 'ปริมาณ', 'ค่าบริการ'],
+            note: 'เช่น 20% discount = ลดราคา 20%',
+          },
+          {
+            level: 'medium',
+            category: 'คำศัพท์ระดับมัธยม',
+            prompt: 'คำนี้แปลว่าอะไร?',
+            question: 'Foreign',
+            sub: 'Adjective',
+            correct: 'ต่างประเทศ, ต่างชาติ',
+            options: ['ต่างประเทศ, ต่างชาติ', 'ท้องถิ่น', 'โบราณ', 'ใกล้เคียง'],
+            note: 'เช่น Foreign language = ภาษาต่างประเทศ',
+          },
+          {
+            level: 'medium',
+            category: 'คำศัพท์ระดับมัธยม',
+            prompt: 'คำนี้แปลว่าอะไร?',
+            question: 'Grateful',
+            sub: 'Adjective',
+            correct: 'รู้สึกขอบคุณ',
+            options: ['รู้สึกขอบคุณ', 'อิจฉา', 'ประหม่า', 'สงสัย'],
+            note: 'เช่น I am grateful for your help',
+          },
+          {
+            level: 'medium',
+            category: 'คำศัพท์ระดับมัธยม',
+            prompt: 'คำนี้แปลว่าอะไร?',
+            question: 'Improve',
+            sub: 'Verb',
+            correct: 'ปรับปรุง, ทำให้ดีขึ้น',
+            options: ['ปรับปรุง, ทำให้ดีขึ้น', 'แนะนำ', 'แลกเปลี่ยน', 'ประกอบด้วย'],
+            note: 'เช่น Improve English skills = พัฒนาทักษะอังกฤษ',
+          },
+          {
+            level: 'medium',
+            category: 'คำศัพท์ระดับมัธยม',
+            prompt: 'คำนี้แปลว่าอะไร?',
+            question: 'Necessary',
+            sub: 'Adjective',
+            correct: 'จำเป็น',
+            options: ['จำเป็น', 'พิเศษ', 'ไม่ยุติธรรม', 'คลุมเครือ'],
+            note: 'ระวังการสะกด: c ตัวเดียว และ s สองตัว',
+          },
+          {
+            level: 'medium',
+            category: 'ทายคำศัพท์จากความหมาย',
+            prompt: 'คำภาษาอังกฤษใดตรงกับความหมายนี้?',
+            question: 'โอกาส',
+            sub: 'Noun',
+            correct: 'Opportunity',
+            options: ['Opportunity', 'Organization', 'Opinion', 'Instruction'],
+            note: 'มีความหมายใกล้เคียงกับ Chance',
+          },
+          {
+            level: 'medium',
+            category: 'ทายคำศัพท์จากความหมาย',
+            prompt: 'คำภาษาอังกฤษใดตรงกับความหมายนี้?',
+            question: 'กิจวัตรประจำวัน',
+            sub: 'Noun',
+            correct: 'Routine',
+            options: ['Routine', 'Journey', 'Result', 'Variety'],
+            note: 'เช่น Daily routine = กิจวัตรประจำวัน',
+          },
+
+          // Hard (10)
+          {
+            level: 'hard',
+            category: 'คำศัพท์ท้าทาย',
+            prompt: 'คำนี้แปลว่าอะไร?',
+            question: 'Qualified',
+            sub: 'Adjective',
+            correct: 'มีคุณสมบัติ',
+            options: ['มีคุณสมบัติ', 'จำนวนมาก', 'รุนแรง', 'ไม่ธรรมดา'],
+            note: 'เช่น Qualified teacher = ครูที่มีคุณสมบัติครบถ้วน',
+          },
+          {
+            level: 'hard',
+            category: 'คำศัพท์ท้าทาย',
+            prompt: 'คำนี้แปลว่าอะไร?',
+            question: 'Quarrel',
+            sub: 'Verb / Noun',
+            correct: 'ทะเลาะ',
+            options: ['ทะเลาะ', 'สอบถาม', 'อ้างอิง', 'ยอมรับ'],
+            note: 'มีความหมายคล้าย Argue',
+          },
+          {
+            level: 'hard',
+            category: 'คำศัพท์ท้าทาย',
+            prompt: 'คำนี้แปลว่าอะไร?',
+            question: 'Urgent',
+            sub: 'Adjective',
+            correct: 'ด่วน, เร่งด่วน',
+            options: ['ด่วน, เร่งด่วน', 'ไม่ชัดเจน', 'ปกติ', 'มีประโยชน์'],
+            note: 'เช่น Urgent message = ข้อความด่วน',
+          },
+          {
+            level: 'hard',
+            category: 'คำศัพท์ท้าทาย',
+            prompt: 'คำนี้แปลว่าอะไร?',
+            question: 'Vague',
+            sub: 'Adjective',
+            correct: 'คลุมเครือ, ไม่ชัดเจน',
+            options: ['คลุมเครือ, ไม่ชัดเจน', 'แน่นอน, ถูกต้อง', 'หลากหลาย', 'มีชีวิตชีวา'],
+            note: 'ตรงข้ามกับ Clear หรือ Exact',
+          },
+          {
+            level: 'hard',
+            category: 'คำศัพท์ท้าทาย',
+            prompt: 'คำนี้แปลว่าอะไร?',
+            question: 'Validate',
+            sub: 'Verb',
+            correct: 'ตรวจสอบความถูกต้อง',
+            options: ['ตรวจสอบความถูกต้อง', 'ปลดล็อก', 'ขนของลง', 'ขยายออก'],
+            note: 'มักใช้กับการยืนยันข้อมูลหรือบัตร/เอกสาร',
+          },
+          {
+            level: 'hard',
+            category: 'คำศัพท์ท้าทาย',
+            prompt: 'คำนี้แปลว่าอะไร?',
+            question: 'Yield',
+            sub: 'Verb / Noun',
+            correct: 'ให้ผลผลิต, ยอมให้',
+            options: ['ให้ผลผลิต, ยอมให้', 'ตะโกน', 'หาว', 'คาดหวัง'],
+            note: 'ใช้ได้ทั้งทางเกษตร (ผลผลิต) และจราจร (ให้ทาง)',
+          },
+          {
+            level: 'hard',
+            category: 'คำศัพท์ท้าทาย',
+            prompt: 'คำนี้แปลว่าอะไร?',
+            question: 'Zealous',
+            sub: 'Adjective',
+            correct: 'กระตือรือร้น, แรงกล้า',
+            options: ['กระตือรือร้น, แรงกล้า', 'ขี้อาย, ประหม่า', 'แปลกประหลาด', 'หวาดกลัว'],
+            note: 'รากศัพท์เดียวกับคำว่า Zeal (ความมุ่งมั่น)',
+          },
+          {
+            level: 'hard',
+            category: 'คำศัพท์ท้าทาย',
+            prompt: 'คำนี้แปลว่าอะไร?',
+            question: 'Zenith',
+            sub: 'Noun',
+            correct: 'จุดสูงสุด, จุดสุดยอด',
+            options: ['จุดสูงสุด, จุดสุดยอด', 'จุดเริ่มต้น', 'ขอบเขต', 'ทิศทาง'],
+            note: 'ตรงข้ามกับ Nadir (จุดต่ำสุด)',
+          },
+          {
+            level: 'hard',
+            category: 'ทายคำศัพท์จากความหมาย',
+            prompt: 'คำภาษาอังกฤษใดตรงกับความหมายนี้?',
+            question: 'ลมอ่อนๆ',
+            sub: 'Noun',
+            correct: 'Zephyr',
+            options: ['Zephyr', 'Zodiac', 'Zinc', 'Zesty'],
+            note: 'หมายถึงสายลมเบาๆ เย็นสบาย',
+          },
+          {
+            level: 'hard',
+            category: 'ทายคำศัพท์จากความหมาย',
+            prompt: 'คำภาษาอังกฤษใดตรงกับความหมายนี้?',
+            question: 'ความยุติธรรม',
+            sub: 'Noun',
+            correct: 'Justice',
+            options: ['Justice', 'Jealous', 'Journey', 'Jewelry'],
+            note: 'เช่น Social justice = ความยุติธรรมในสังคม',
+          },
+        ];
+
+        const DIFFICULTY_CONFIG = {
+          easy: { label: 'ง่าย', timeSec: 12, count: 12, basePoints: 10 },
+          medium: { label: 'ปานกลาง', timeSec: 9, count: 15, basePoints: 15 },
+          hard: { label: 'ยาก', timeSec: 6, count: 18, basePoints: 20 },
+        };
+
+        const MAX_HEARTS = 3;
+        const STORAGE_HS_KEY = 'speed_quiz_highscores_v1';
+        const STORAGE_MUTE_KEY = 'speed_quiz_muted_v1';
+        const AUTO_NEXT_MS = 1450;
+
+        // ------------------------------------------------------------------
+        // State
+        // ------------------------------------------------------------------
+        let selectedDiff = 'medium';
+        let muted = localStorage.getItem(STORAGE_MUTE_KEY) === 'true';
+        let highScores = loadHighScores();
+
+        let questions = [];
+        let currentIndex = 0;
+        let score = 0;
+        let hearts = MAX_HEARTS;
+        let streak = 0;
+        let maxStreak = 0;
+        let correctCount = 0;
+        let mistakes = [];
+        let locked = false;
+
+        let timerRaf = null;
+        let timerStart = 0;
+        let timerDurationMs = 9000;
+        let autoNextTimeout = null;
+        let audioCtx = null;
+
+        // ------------------------------------------------------------------
+        // Elements
+        // ------------------------------------------------------------------
+        const mainCard = document.getElementById('mainCard');
+        const startScreen = document.getElementById('startScreen');
+        const playScreen = document.getElementById('playScreen');
+        const resultScreen = document.getElementById('resultScreen');
+
+        const soundToggleBtn = document.getElementById('soundToggleBtn');
+        const soundIcon = document.getElementById('soundIcon');
+        const soundLabel = document.getElementById('soundLabel');
+
+        const hsEasy = document.getElementById('hsEasy');
+        const hsMedium = document.getElementById('hsMedium');
+        const hsHard = document.getElementById('hsHard');
+        const diffBtns = Array.from(document.querySelectorAll('.diff-btn'));
+        const startBtn = document.getElementById('startBtn');
+
+        const qProgress = document.getElementById('qProgress');
+        const scoreText = document.getElementById('scoreText');
+        const scoreDeltaAnchor = document.getElementById('scoreDeltaAnchor');
+        const heartsWrap = document.getElementById('heartsWrap');
+        const timerFill = document.getElementById('timerFill');
+        const timerText = document.getElementById('timerText');
+        const categoryText = document.getElementById('categoryText');
+        const comboCallout = document.getElementById('comboCallout');
+        const questionPrompt = document.getElementById('questionPrompt');
+        const questionMain = document.getElementById('questionMain');
+        const questionSub = document.getElementById('questionSub');
+        const optionsList = document.getElementById('optionsList');
+        const feedbackBox = document.getElementById('feedbackBox');
+        const feedbackTitle = document.getElementById('feedbackTitle');
+        const feedbackDesc = document.getElementById('feedbackDesc');
+        const nextBtn = document.getElementById('nextBtn');
+
+        const resultEmoji = document.getElementById('resultEmoji');
+        const resultTitle = document.getElementById('resultTitle');
+        const resultSub = document.getElementById('resultSub');
+        const recordNote = document.getElementById('recordNote');
+        const finalScore = document.getElementById('finalScore');
+        const finalHighScore = document.getElementById('finalHighScore');
+        const finalAccuracy = document.getElementById('finalAccuracy');
+        const finalMaxCombo = document.getElementById('finalMaxCombo');
+        const reviewWrap = document.getElementById('reviewWrap');
+        const reviewList = document.getElementById('reviewList');
+        const playAgainBtn = document.getElementById('playAgainBtn');
+        const homeBtn = document.getElementById('homeBtn');
+
+        // ------------------------------------------------------------------
+        // Storage Helpers
+        // ------------------------------------------------------------------
+        function loadHighScores() {
+          try {
+            const raw = localStorage.getItem(STORAGE_HS_KEY);
+            const parsed = raw ? JSON.parse(raw) : {};
+            return {
+              easy: Number(parsed.easy) || 0,
+              medium: Number(parsed.medium) || 0,
+              hard: Number(parsed.hard) || 0,
+            };
+          } catch {
+            return { easy: 0, medium: 0, hard: 0 };
+          }
+        }
+
+        function saveHighScores() {
+          try {
+            localStorage.setItem(STORAGE_HS_KEY, JSON.stringify(highScores));
+          } catch {
+            // Ignore storage errors
+          }
+        }
+
+        function renderHighScores() {
+          hsEasy.textContent = String(highScores.easy);
+          hsMedium.textContent = String(highScores.medium);
+          hsHard.textContent = String(highScores.hard);
+          hsEasy.classList.toggle('is-best', selectedDiff === 'easy');
+          hsMedium.classList.toggle('is-best', selectedDiff === 'medium');
+          hsHard.classList.toggle('is-best', selectedDiff === 'hard');
+        }
+
+        // ------------------------------------------------------------------
+        // Web Audio API Synthesized Sound Effects (No external files!)
+        // ------------------------------------------------------------------
+        function getAudioCtx() {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return null;
+            audioCtx = new Ctx();
+          }
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(() => {});
+          }
+          return audioCtx;
+        }
+
+        function playTone(freq, duration, type = 'sine', vol = 0.08, delay = 0) {
+          if (muted) return;
+          const ctx = getAudioCtx();
+          if (!ctx) return;
+          const start = ctx.currentTime + delay;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.0001, start);
+          gain.gain.exponentialRampToValueAtTime(vol, start + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(start);
+          osc.stop(start + duration + 0.02);
+        }
+
+        function sfxClick() {
+          playTone(540, 0.045, 'triangle', 0.05);
+        }
+
+        function sfxCorrect(currentStreak) {
+          const boost = Math.min(currentStreak - 1, 5) * 35;
+          playTone(523.25 + boost, 0.13, 'sine', 0.09, 0);
+          playTone(659.25 + boost, 0.18, 'sine', 0.09, 0.07);
+        }
+
+        function sfxWrong() {
+          playTone(230, 0.14, 'sawtooth', 0.045, 0);
+          playTone(170, 0.24, 'sawtooth', 0.045, 0.1);
+        }
+
+        function sfxFinish(isNewRecord) {
+          if (isNewRecord) {
+            playTone(523.25, 0.14, 'triangle', 0.08, 0);
+            playTone(659.25, 0.14, 'triangle', 0.08, 0.09);
+            playTone(783.99, 0.16, 'triangle', 0.08, 0.18);
+            playTone(1046.5, 0.36, 'triangle', 0.09, 0.27);
+          } else {
+            playTone(440, 0.15, 'sine', 0.07, 0);
+            playTone(554.37, 0.2, 'sine', 0.07, 0.1);
+            playTone(659.25, 0.28, 'sine', 0.07, 0.2);
+          }
+        }
+
+        function updateSoundButton() {
+          soundIcon.innerHTML = muted
+            ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>'
+            : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>';
+          soundLabel.textContent = muted ? 'ปิดเสียง' : 'เปิดเสียง';
+        }
+
+        // ------------------------------------------------------------------
+        // Utilities
+        // ------------------------------------------------------------------
+        function shuffle(arr) {
+          const copy = [...arr];
+          for (let i = copy.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [copy[i], copy[j]] = [copy[j], copy[i]];
+          }
+          return copy;
+        }
+
+        function buildSessionQuestions(diff) {
+          const cfg = DIFFICULTY_CONFIG[diff];
+          const primary = shuffle(QUESTION_BANK.filter((q) => q.level === diff));
+          const secondary = shuffle(
+            QUESTION_BANK.filter((q) => {
+              if (diff === 'easy') return q.level === 'medium';
+              if (diff === 'medium') return q.level === 'easy' || q.level === 'hard';
+              return q.level === 'medium' || q.level === 'easy';
+            })
+          );
+          const picked = [...primary, ...secondary].slice(0, cfg.count);
+          return shuffle(picked).map((q) => ({
+            ...q,
+            shuffledOptions: shuffle(q.options),
+          }));
+        }
+
+        function showScreen(target) {
+          [startScreen, playScreen, resultScreen].forEach((el) => {
+            el.classList.toggle('active', el === target);
+          });
+          mainCard.classList.remove('shake', 'flash-correct');
+        }
+
+        function renderHearts(lostIndex = -1) {
+          heartsWrap.innerHTML = '';
+          for (let i = 0; i < MAX_HEARTS; i++) {
+            const isFull = i < hearts;
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            svg.setAttribute('viewBox', '0 0 24 24');
+            svg.setAttribute('aria-hidden', 'true');
+            svg.classList.add('heart-svg', isFull ? 'full' : 'empty');
+            if (i === lostIndex) svg.classList.add('lost-anim');
+            svg.innerHTML =
+              '<path fill="currentColor" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>';
+            heartsWrap.appendChild(svg);
+          }
+          heartsWrap.setAttribute('aria-label', `หัวใจคงเหลือ ${hearts} จาก ${MAX_HEARTS} ดวง`);
+        }
+
+        function spawnScoreDelta(text, isPos) {
+          const span = document.createElement('span');
+          span.className = `floating-delta ${isPos ? 'pos' : 'neg'} tabular`;
+          span.textContent = text;
+          scoreDeltaAnchor.innerHTML = '';
+          scoreDeltaAnchor.appendChild(span);
+        }
+
+        function stopTimers() {
+          if (timerRaf !== null) {
+            cancelAnimationFrame(timerRaf);
+            timerRaf = null;
+          }
+          if (autoNextTimeout !== null) {
+            clearTimeout(autoNextTimeout);
+            autoNextTimeout = null;
+          }
+        }
+
+        // ------------------------------------------------------------------
+        // Game Loop
+        // ------------------------------------------------------------------
+        function startGame() {
+          stopTimers();
+          sfxClick();
+
+          const cfg = DIFFICULTY_CONFIG[selectedDiff];
+          questions = buildSessionQuestions(selectedDiff);
+          currentIndex = 0;
+          score = 0;
+          hearts = MAX_HEARTS;
+          streak = 0;
+          maxStreak = 0;
+          correctCount = 0;
+          mistakes = [];
+          locked = false;
+          timerDurationMs = cfg.timeSec * 1000;
+
+          scoreText.textContent = '0';
+          scoreDeltaAnchor.innerHTML = '';
+          renderHearts();
+          showScreen(playScreen);
+          renderQuestion();
+        }
+
+        function renderQuestion() {
+          stopTimers();
+          locked = false;
+          mainCard.classList.remove('shake', 'flash-correct');
+          feedbackBox.classList.remove('show', 'ok', 'bad');
+
+          const q = questions[currentIndex];
+          qProgress.textContent = `${currentIndex + 1}/${questions.length}`;
+          categoryText.textContent = q.category;
+          questionPrompt.textContent = q.prompt;
+          questionMain.textContent = q.question;
+          questionSub.textContent = q.sub || '';
+
+          if (streak >= 2) {
+            comboCallout.textContent = `🔥 Combo x${streak}`;
+            comboCallout.classList.add('show');
+          } else {
+            comboCallout.classList.remove('show');
+          }
+
+          optionsList.innerHTML = '';
+          q.shuffledOptions.forEach((optText, idx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'option-btn';
+            btn.dataset.value = optText;
+            btn.innerHTML = `
+              <span class="option-key tabular">${idx + 1}</span>
+              <span class="option-label"></span>
+              <span class="option-status" aria-hidden="true"></span>
+            `;
+            btn.querySelector('.option-label').textContent = optText;
+            btn.addEventListener('click', () => handleAnswer(optText, btn));
+            optionsList.appendChild(btn);
+          });
+
+          startTimer();
+        }
+
+        function startTimer() {
+          timerStart = performance.now();
+          timerFill.style.transform = 'scaleX(1)';
+          timerFill.classList.remove('warn', 'danger');
+          timerText.classList.remove('danger');
+
+          const tick = (now) => {
+            if (locked) return;
+            const elapsed = now - timerStart;
+            const remainingMs = Math.max(0, timerDurationMs - elapsed);
+            const ratio = remainingMs / timerDurationMs;
+
+            timerFill.style.transform = `scaleX(${ratio})`;
+            timerText.textContent = `${(remainingMs / 1000).toFixed(1)}s`;
+
+            if (ratio <= 0.3) {
+              timerFill.classList.remove('warn');
+              timerFill.classList.add('danger');
+              timerText.classList.add('danger');
+            } else if (ratio <= 0.6) {
+              timerFill.classList.add('warn');
+            }
+
+            if (remainingMs <= 0) {
+              handleTimeout();
+              return;
+            }
+            timerRaf = requestAnimationFrame(tick);
+          };
+
+          timerRaf = requestAnimationFrame(tick);
+        }
+
+        function lockOptions(correctVal, chosenBtn, isCorrect) {
+          const allBtns = Array.from(optionsList.querySelectorAll('.option-btn'));
+          allBtns.forEach((b) => {
+            b.disabled = true;
+            const status = b.querySelector('.option-status');
+            if (b.dataset.value === correctVal) {
+              b.classList.add('correct');
+              status.innerHTML =
+                '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+            } else if (b === chosenBtn && !isCorrect) {
+              b.classList.add('wrong');
+              status.innerHTML =
+                '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
+            } else {
+              b.classList.add('dimmed');
+            }
+          });
+        }
+
+        function handleAnswer(selectedValue, btnEl) {
+          if (locked) return;
+          locked = true;
+          stopTimers();
+
+          const q = questions[currentIndex];
+          const isCorrect = selectedValue === q.correct;
+          const elapsed = performance.now() - timerStart;
+          const remainingRatio = Math.max(0, 1 - elapsed / timerDurationMs);
+
+          lockOptions(q.correct, btnEl, isCorrect);
+
+          if (isCorrect) {
+            correctCount += 1;
+            streak += 1;
+            if (streak > maxStreak) maxStreak = streak;
+
+            const base = DIFFICULTY_CONFIG[selectedDiff].basePoints;
+            const comboBonus = streak >= 2 ? Math.min((streak - 1) * 5, 25) : 0;
+            const speedBonus = Math.round(remainingRatio * 5);
+            const gained = base + comboBonus + speedBonus;
+            score += gained;
+            scoreText.textContent = String(score);
+            spawnScoreDelta(`+${gained}`, true);
+
+            if (streak >= 2) {
+              comboCallout.textContent = `🔥 Combo x${streak} (+${comboBonus})`;
+              comboCallout.classList.add('show');
+            }
+
+            mainCard.classList.add('flash-correct');
+            sfxCorrect(streak);
+
+            feedbackBox.className = 'feedback-box show ok';
+            feedbackTitle.textContent =
+              streak >= 2
+                ? `ถูกต้อง! +${gained} คะแนน (Combo x${streak})`
+                : `ถูกต้อง! +${gained} คะแนน`;
+            feedbackDesc.textContent = q.note || `${q.question} = ${q.correct}`;
+          } else {
+            const lostIdx = hearts - 1;
+            hearts = Math.max(0, hearts - 1);
+            streak = 0;
+            comboCallout.classList.remove('show');
+            renderHearts(lostIdx);
+            spawnScoreDelta('-1 ❤', false);
+            mistakes.push({ question: q.question, correct: q.correct, note: q.note, reason: 'ตอบผิด' });
+
+            mainCard.classList.remove('shake');
+            void mainCard.offsetWidth;
+            mainCard.classList.add('shake');
+            sfxWrong();
+
+            feedbackBox.className = 'feedback-box show bad';
+            feedbackTitle.textContent = `ตอบผิด — คำตอบที่ถูกคือ "${q.correct}"`;
+            feedbackDesc.textContent = q.note || 'จำไว้ใช้ในรอบหน้านะ!';
+          }
+
+          scheduleAdvance();
+        }
+
+        function handleTimeout() {
+          if (locked) return;
+          locked = true;
+          stopTimers();
+
+          const q = questions[currentIndex];
+          const lostIdx = hearts - 1;
+          hearts = Math.max(0, hearts - 1);
+          streak = 0;
+          comboCallout.classList.remove('show');
+          renderHearts(lostIdx);
+          spawnScoreDelta('-1 ❤', false);
+          mistakes.push({ question: q.question, correct: q.correct, note: q.note, reason: 'หมดเวลา' });
+
+          lockOptions(q.correct, null, false);
+
+          mainCard.classList.remove('shake');
+          void mainCard.offsetWidth;
+          mainCard.classList.add('shake');
+          sfxWrong();
+
+          feedbackBox.className = 'feedback-box show bad';
+          feedbackTitle.textContent = `หมดเวลา! คำตอบคือ "${q.correct}"`;
+          feedbackDesc.textContent = q.note || 'ลองตอบให้ไวขึ้นอีกนิดในข้อถัดไป';
+
+          scheduleAdvance();
+        }
+
+        function scheduleAdvance() {
+          const isEnding = hearts <= 0 || currentIndex >= questions.length - 1;
+          nextBtn.textContent = isEnding ? 'ดูสรุปผล' : 'ถัดไป';
+          autoNextTimeout = setTimeout(() => {
+            goNext();
+          }, AUTO_NEXT_MS);
+        }
+
+        function goNext() {
+          stopTimers();
+          if (hearts <= 0 || currentIndex >= questions.length - 1) {
+            finishGame();
+            return;
+          }
+          currentIndex += 1;
+          renderQuestion();
+        }
+
+        function finishGame() {
+          stopTimers();
+          const cfg = DIFFICULTY_CONFIG[selectedDiff];
+          const prevBest = highScores[selectedDiff] || 0;
+          const isNewRecord = score > prevBest;
+          if (isNewRecord) {
+            highScores[selectedDiff] = score;
+            saveHighScores();
+          }
+          renderHighScores();
+          sfxFinish(isNewRecord);
+
+          const outOfHearts = hearts <= 0;
+          if (isNewRecord && score > 0) {
+            resultEmoji.textContent = '🏆';
+            resultTitle.textContent = 'ยอดเยี่ยม! ทำลายสถิติใหม่';
+          } else if (outOfHearts) {
+            resultEmoji.textContent = '💪';
+            resultTitle.textContent = 'หัวใจหมดแล้ว ลองใหม่นะ!';
+          } else {
+            resultEmoji.textContent = '🎉';
+            resultTitle.textContent = 'เก่งมาก! ตอบครบทุกข้อแล้ว';
+          }
+
+          resultSub.textContent = `ระดับ${cfg.label} · ตอบไปแล้ว ${Math.min(
+            currentIndex + 1,
+            questions.length
+          )} ข้อ`;
+          recordNote.classList.toggle('show', isNewRecord && score > 0);
+
+          finalScore.textContent = String(score);
+          finalHighScore.textContent = String(highScores[selectedDiff]);
+          finalAccuracy.textContent = `${correctCount}/${questions.length}`;
+          finalMaxCombo.textContent = `x${maxStreak}`;
+
+          if (mistakes.length === 0) {
+            reviewWrap.style.display = 'none';
+          } else {
+            reviewWrap.style.display = 'block';
+            reviewList.innerHTML = '';
+            mistakes.forEach((m) => {
+              const row = document.createElement('div');
+              row.className = 'review-item';
+              const qDiv = document.createElement('div');
+              qDiv.className = 'review-q';
+              qDiv.textContent = `${m.question} (${m.reason})`;
+              const aDiv = document.createElement('div');
+              aDiv.className = 'review-a';
+              aDiv.textContent = `เฉลย: ${m.correct}`;
+              row.appendChild(qDiv);
+              row.appendChild(aDiv);
+              reviewList.appendChild(row);
+            });
+          }
+
+          showScreen(resultScreen);
+        }
+
+        // ------------------------------------------------------------------
+        // Events
+        // ------------------------------------------------------------------
+        soundToggleBtn.addEventListener('click', () => {
+          muted = !muted;
+          localStorage.setItem(STORAGE_MUTE_KEY, String(muted));
+          updateSoundButton();
+          if (!muted) sfxClick();
+        });
+
+        diffBtns.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            selectedDiff = btn.dataset.diff;
+            diffBtns.forEach((b) => {
+              const active = b === btn;
+              b.classList.toggle('selected', active);
+              b.setAttribute('aria-checked', String(active));
+            });
+            renderHighScores();
+            sfxClick();
+          });
+        });
+
+        startBtn.addEventListener('click', startGame);
+        playAgainBtn.addEventListener('click', startGame);
+        nextBtn.addEventListener('click', () => {
+          sfxClick();
+          goNext();
+        });
+        homeBtn.addEventListener('click', () => {
+          stopTimers();
+          sfxClick();
+          renderHighScores();
+          showScreen(startScreen);
+        });
+
+        // Keyboard support (1-4 to answer, Enter to advance)
+        document.addEventListener('keydown', (e) => {
+          if (!playScreen.classList.contains('active')) return;
+          if (!locked && ['1', '2', '3', '4'].includes(e.key)) {
+            const idx = Number(e.key) - 1;
+            const btns = optionsList.querySelectorAll('.option-btn');
+            if (btns[idx]) btns[idx].click();
+          } else if (locked && (e.key === 'Enter' || e.key === ' ')) {
+            e.preventDefault();
+            goNext();
+          }
+        });
+
+        // Initial render
+        updateSoundButton();
+        renderHighScores();
+      })();
+    </script>
+  </body>
+</html>

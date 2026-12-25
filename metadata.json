@@ -1,0 +1,6 @@
+{
+  "name": "The Gemini Word Challenge (GWC)",
+  "description": "An interactive English-Thai fill-in-the-blank vocabulary game with 10-word randomized sessions, letter hints, bilingual definitions, and bespoke generated word illustrations.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
